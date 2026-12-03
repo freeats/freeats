@@ -6,7 +6,8 @@ class Placements::Add < ApplicationOperation
   option :params, Types::Strict::Hash.schema(
     candidate_id: Types::Coercible::Integer,
     position_id: Types::Coercible::Integer,
-    suggestion_disqualify_reason?: Types::Strict::String.optional
+    suggestion_disqualify_reason?: Types::Strict::String.optional,
+    disqualify_reason_id?: Types::Coercible::Integer.optional
   )
   option :create_duplicate_placement, Types::Strict::Bool, default: -> { false }
   option :actor_account, Types::Instance(Account).optional, optional: true
@@ -42,6 +43,7 @@ class Placements::Add < ApplicationOperation
       if (reason = params[:suggestion_disqualify_reason]).present?
         yield Placements::ChangeStatus.new(
           new_status: reason,
+          disqualify_reason_id: params[:disqualify_reason_id],
           placement:,
           actor_account:
         ).call

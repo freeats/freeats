@@ -44,7 +44,7 @@ class ATS::PlacementsController < AuthorizedController
         }
       }
       render(modal_render_options)
-    in Failure[:placement_invalid, error]
+    in Failure[:placement_invalid | :placement_not_unique | :disqualify_reason_invalid, error]
       render_error error, status: :unprocessable_entity
     end
   end
@@ -261,7 +261,8 @@ class ATS::PlacementsController < AuthorizedController
       .permit(
         :position_id,
         :candidate_id,
-        :suggestion_disqualify_reason
+        :suggestion_disqualify_reason,
+        :disqualify_reason_id
       )
 
     @placement_params

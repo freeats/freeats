@@ -7,6 +7,10 @@ Sentry.init do |config|
 
   config.traces_sample_rate = 0.5
 
+  # Rails already answers such requests with 400; they come from clients sending
+  # conflicting Client-IP and X-Forwarded-For headers and need no action from us.
+  config.excluded_exceptions += ["ActionDispatch::RemoteIp::IpSpoofAttackError"]
+
   # Scrape values: user ip, user cookie, request body.
   config.send_default_pii = true
   # List all environments on which you would like to use Sentry ast comma-separated string, example:

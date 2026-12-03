@@ -8,16 +8,17 @@ class API::V1::LocationsController < AuthorizedController
   ALLOWED_LOCATION_TYPES = %w[city country].freeze
 
   def fetch_locations
-    types =
-      if params[:types].present?
-        params[:types].split(",")
-      else
-        raise ArgumentError, "`types` parameter is required as location types divided by comma."
-      end
+    types = params[:types].to_s.split(",")
+    if types.empty?
+      return render_bad_request(
+        "`types` parameter is required as location types divided by comma."
+      )
+    end
     if (types - ALLOWED_LOCATION_TYPES).present?
-      raise ArgumentError,
-            "Only #{ALLOWED_LOCATION_TYPES.to_sentence(last_word_connector: ' and ')} " \
-            "types are allowed."
+      return render_bad_request(
+        "Only #{ALLOWED_LOCATION_TYPES.to_sentence(last_word_connector: ' and ')} " \
+        "types are allowed."
+      )
     end
 
     locations = Location.search_by_name(params[:q], types:)
@@ -34,6 +35,10 @@ class API::V1::LocationsController < AuthorizedController
   end
 
   private
+
+  def render_bad_request(message)
+    render json: { error: { title: message } }, status: :bad_request
+  end
 
   # Trgm gin index in Postgres requires at least 3 letters in the search to be present,
   # otherwise the index is not used and query can be potentially very time consuming.

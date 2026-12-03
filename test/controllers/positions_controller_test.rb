@@ -565,4 +565,10 @@ class PositionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_empty(reference_activities - activities)
   end
+
+  test "show should answer not acceptable for JSON format" do
+    get tab_ats_position_path(positions(:ruby_position), :info, format: :json)
+
+    assert_response :not_acceptable
+  end
 end
