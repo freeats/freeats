@@ -97,6 +97,38 @@ class PlacementTest < ActiveSupport::TestCase
     assert_equal result.position_stage_id, sourced_position_stage.id
   end
 
+  test "should add disqualified placement with the given disqualify_reason" do
+    reason = disqualify_reasons(:no_reply_toughbyte)
+
+    placement = Placements::Add.new(
+      params: {
+        candidate_id: candidates(:jane).id,
+        position_id: positions(:ruby_position).id,
+        suggestion_disqualify_reason: "disqualified",
+        disqualify_reason_id: reason.id
+      },
+      actor_account: accounts(:admin_account)
+    ).call.value!
+
+    assert_predicate placement, :disqualified?
+    assert_equal placement.disqualify_reason, reason
+  end
+
+  test "should not add disqualified placement without disqualify_reason" do
+    assert_no_difference "Placement.count" do
+      result = Placements::Add.new(
+        params: {
+          candidate_id: candidates(:jane).id,
+          position_id: positions(:ruby_position).id,
+          suggestion_disqualify_reason: "disqualified"
+        },
+        actor_account: accounts(:admin_account)
+      ).call
+
+      assert_equal result.failure.first, :disqualify_reason_invalid
+    end
+  end
+
   test "should change stage and create event" do
     placement = placements(:sam_golang_sourced)
     actor_account = accounts(:admin_account)

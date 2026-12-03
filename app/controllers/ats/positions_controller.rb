@@ -79,7 +79,9 @@ class ATS::PositionsController < AuthorizedController
       set_activities_variables
     end
 
-    render "#{@active_tab}_tab", layout: "ats/position_profile"
+    respond_to do |format|
+      format.html { render "#{@active_tab}_tab", layout: "ats/position_profile" }
+    end
   end
 
   def new
