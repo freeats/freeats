@@ -168,7 +168,9 @@ class EmailMessage < ApplicationRecord
           candidate_email_addresses: { address: sender_emails.first }
         )
 
-      hashed_avatars[sender_emails.first] = candidate.avatar.variant(:medium) if candidate.present?
+      if candidate&.avatar_variable?
+        hashed_avatars[sender_emails.first] = candidate.avatar.variant(:medium)
+      end
     end
 
     hashed_avatars[sender_emails.first]

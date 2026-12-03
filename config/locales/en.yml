@@ -105,6 +105,11 @@ en:
           one: 1 second
           other: "%{count} seconds"
 
+  activerecord:
+    errors:
+      messages:
+        invalid_image_format: must be a PNG, JPEG, GIF or WebP image
+
   candidates:
     address: Address
     advancement:

@@ -5,7 +5,7 @@
 
 div
   .position-relative
-    - if candidate.avatar.attached?
+    - if candidate.avatar_variable?
       = image_tag candidate.avatar.variant(:medium), class: classes
     - else
       span class=classes

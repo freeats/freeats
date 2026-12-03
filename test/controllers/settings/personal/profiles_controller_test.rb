@@ -11,6 +11,38 @@ class Settings::Personal::ProfilesControllerTest < ActionDispatch::IntegrationTe
     assert_response :success
   end
 
+  test "should not accept SVG as avatar" do
+    account = accounts(:admin_account)
+    sign_in account
+
+    file = fixture_file_upload("avatar.svg", "image/svg+xml")
+    err = assert_raises(RenderErrorExceptionForTests) do
+      patch(update_avatar_settings_personal_profile_path, params: { account: { avatar: file } })
+    end
+
+    assert_equal JSON.parse(err.message)["message"], ["Avatar must be a PNG, JPEG, GIF or WebP image"]
+    assert_not account.reload.avatar.attached?
+  end
+
+  test "should render pages when an account already has an SVG avatar" do
+    account = accounts(:admin_account)
+    blob = ActiveStorage::Blob.create_and_upload!(
+      io: Rails.root.join("test/fixtures/files/avatar.svg").open,
+      filename: "avatar.svg",
+      content_type: "image/svg+xml"
+    )
+    ActiveStorage::Attachment.create!(record: account, name: "avatar", blob:)
+    sign_in account
+
+    get settings_personal_profile_path
+
+    assert_response :success
+
+    get ats_team_path
+
+    assert_response :success
+  end
+
   test "should link Gmail" do
     skip "This functionality is currently hidden."
 

@@ -9,7 +9,9 @@ module PicturesHelper
 
     opts[:class] = ["avatar", "avatar-#{size}", "flex-shrink-0", *opts.delete(:class)]
 
-    if (icon = attachment&.variant(:icon)).present?
+    # Files that cannot be resized (e.g. SVG) are shown as a missing avatar.
+    icon = attachment.variant(:icon) if attachment&.attached? && attachment.variable?
+    if icon.present?
       if (url = url_for(icon)).present?
         tag.img(src_sym => url, **opts)
       else
