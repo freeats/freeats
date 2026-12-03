@@ -9,6 +9,6 @@
   - c.with_icon(:upload, size: c.size, position: :right)
   span data-handle-upload-button-target="text" = t("core.upload_button")
   = form.file_field file_field,
-                    accept: "image/*",
+                    accept: "image/png,image/jpeg,image/gif,image/webp",
                     class: "upload d-inline",
                     "data-handle-upload-button-target": "input"
