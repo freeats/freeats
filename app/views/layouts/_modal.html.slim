@@ -49,5 +49,5 @@ ruby:
           .modal-body
             = content_for :body
         - if content_for?(:footer)
-          .modal-footer
+          .modal-footer class=("border-top-0" unless content_for?(:body))
             = content_for :footer
