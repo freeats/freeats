@@ -3,6 +3,23 @@
 require "test_helper"
 
 class ATS::PositionStagesControllerTest < ActionDispatch::IntegrationTest
+  test "the deletion confirmation for an empty stage has one separator" do
+    sign_in accounts(:admin_account)
+    delete ats_position_stage_path(position_stages(:golang_position_contacted))
+
+    assert_response :success
+    assert_select "#delete-stage-modal .modal-body", count: 0
+    assert_select "#delete-stage-modal .modal-header + .modal-footer.border-top-0", count: 1
+  end
+
+  test "the deletion confirmation with placements keeps the footer separator" do
+    sign_in accounts(:admin_account)
+    delete ats_position_stage_path(position_stages(:ruby_position_replied))
+
+    assert_response :success
+    assert_select "#delete-stage-modal .modal-body + .modal-footer:not(.border-top-0)", count: 1
+  end
+
   test "should allow to destroy position stage to admins" do
     sign_in accounts(:admin_account)
     position_stage = position_stages(:golang_position_verified)
